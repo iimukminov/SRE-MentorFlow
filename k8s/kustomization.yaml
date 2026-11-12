@@ -2,26 +2,47 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - config.yml
-  - postgres.yml
-  - redis.yml
-  - migration.yml
-  - app.yml
-  - victoria-logs.yml
-  - vector.yml
-  - vmalert.yml
-  - prober.yml
+  # Приложение и базы данных
+  - app/config.yml
+  - app/postgres.yml
+  - app/redis.yml
+  - app/migration.yml
+  - app/app.yml
+
+  # Логирование (VictoriaLogs + Vector)
+  - logging/victoria-logs.yml
+  - logging/vector.yml
+  - logging/vmalert-logs.yml
+
+  # Синтетический мониторинг (SLI/SLO Prober)
+  - slo/prober.yml
+
+  # Алертинг на метрики и Alertmanager
+  - alerts/alertmanager.yml
+  - alerts/vmalert-metrics.yml
 
 configMapGenerator:
   - name: vector-config
     namespace: logging
     files:
-      - vector.toml
+      - vector.toml=logging/vector.toml
+
   - name: vmalert-rules
     namespace: logging
     files:
-      - alerts.yml
+      - alerts.yml=logging/alerts-logs.yml
+
   - name: mentorflow-prober-script
     namespace: mentorflow
     files:
-      - prober.py
+      - prober.py=slo/prober.py
+
+  - name: mentorflow-metrics-alerts
+    namespace: monitoring
+    files:
+      - alerts-metrics.yml=alerts/alerts-metrics.yml
+
+  - name: alertmanager-config
+    namespace: monitoring
+    files:
+      - alertmanager.yml=alerts/alertmanager-config.yml

@@ -1,0 +1,104 @@
+groups:
+  # Алерты на метрики сервиса
+  - name: mentorflow_service_alerts
+    interval: 15s
+    rules:
+      # 1. Превышение доли ошибок HTTP 5xx (нарушение Availability SLO >= 99%)
+      - alert: MentorFlowHighHttp5xxErrorRate
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow", status=~"5.."}[2m]))
+            /
+            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow"}[2m]))
+          ) * 100 > 1
+        for: 1m
+        labels:
+          severity: critical
+          service: sre-mentorflow
+          env: minikube
+          category: service_sli
+        annotations:
+          summary: "Высокий процент ошибок HTTP 5xx в сервисе sre-mentorflow"
+          description: "Доля ответов 5xx за последние 2 минуты составила {{ $value | printf \"%.2f\" }}% (порог SLO: <= 1%)."
+
+      # 2. Деградация времени ответа (нарушение Latency SLO: < 95% запросов быстрее 250 мс)
+      - alert: MentorFlowHighLatencySloBreach
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_bucket{application="sre-mentorflow", le="0.25"}[2m]))
+            /
+            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow"}[2m]))
+          ) * 100 < 95
+        for: 1m
+        labels:
+          severity: warning
+          service: sre-mentorflow
+          env: minikube
+          category: service_sli
+        annotations:
+          summary: "Деградация Latency в сервисе sre-mentorflow (нарушен SLO 250ms)"
+          description: "Только {{ $value | printf \"%.2f\" }}% HTTP-запросов укладываются в 250 мс (целевой показатель SLO >= 95%)."
+
+      # 3. Замедление синхронизации коммитов с GitHub API
+      - alert: MentorFlowGitHubSyncSlow
+        expr: |
+          (
+            rate(mentorflow_github_sync_duration_seconds_sum{application="sre-mentorflow"}[5m])
+            /
+            rate(mentorflow_github_sync_duration_seconds_count{application="sre-mentorflow"}[5m])
+          ) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+          service: sre-mentorflow
+          env: minikube
+          category: business_metric
+        annotations:
+          summary: "Медленная синхронизация с GitHub API в sre-mentorflow"
+          description: "Средняя длительность синхронизации с GitHub за 5 минут составила {{ $value | printf \"%.3f\" }} с (норма <= 0.5 с)."
+
+  # Алерты на метрики рантайма и фреймворка (Spring Boot Actuator)
+  - name: mentorflow_actuator_runtime_alerts
+    interval: 15s
+    rules:
+      # 1. Высокое потребление Heap-памяти JVM (> 80%)
+      - alert: MentorFlowJvmHeapMemoryHigh
+        expr: |
+          (
+            sum(jvm_memory_used_bytes{application="sre-mentorflow", area="heap"})
+            /
+            sum(jvm_memory_max_bytes{application="sre-mentorflow", area="heap"})
+          ) * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+          service: sre-mentorflow
+          env: minikube
+          category: spring_actuator_jvm
+        annotations:
+          summary: "Высокая утилизация Heap-памяти JVM в sre-mentorflow"
+          description: "Заполнение JVM Heap достигло {{ $value | printf \"%.2f\" }}% от максимального размера (порог: 80%). Риск частых пауз GC и OOM."
+
+      # 2. Насыщение пула соединений к БД HikariCP (очередь ожидания или заполнение > 85%)
+      - alert: MentorFlowHikariPoolSaturation
+        expr: |
+          (
+            sum(hikaricp_connections_pending{application="sre-mentorflow"}) > 0
+          )
+          or
+          (
+            (
+              sum(hikaricp_connections_active{application="sre-mentorflow"})
+              /
+              sum(hikaricp_connections_max{application="sre-mentorflow"})
+            ) * 100 > 85
+          )
+        for: 1m
+        labels:
+          severity: critical
+          service: sre-mentorflow
+          env: minikube
+          category: spring_actuator_db_pool
+        annotations:
+          summary: "Исчерпание пула соединений HikariCP (PostgreSQL) в sre-mentorflow"
+          description: "Пул соединений HikariCP перегружен или появились потоки в очереди ожидания (значение: {{ $value | printf \"%.2f\" }})."

@@ -70,3 +70,5 @@ management:
     distribution:
       percentiles-histogram:
         http.server.requests: true
+      slo:
+        http.server.requests: 250ms

@@ -77,7 +77,7 @@ docker-compose down
 
 Проект полностью готов к развертыванию в кластере Kubernetes. Манифесты настроены с учетом сохранения состояния базы данных (StatefulSet + PersistentVolumeClaim)
 
-1. Укажите ваш токен GitHub в файле `k8s/config.yml`.
+1. Укажите ваш токен GitHub в файле `k8s/app/config.yml`.
 2. Примените все манифесты одной командой:
 
 ```bash
