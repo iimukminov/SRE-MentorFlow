@@ -108,3 +108,18 @@ minikube service mentorflow-service -n mentorflow
 ```env
 SPRING_PROFILES_ACTIVE=local
 ```
+
+## Генерация нагрузки и проверка дашбордов
+
+Для проверки метрик приложения и базы данных в Grafana предусмотрены два скрипта:
+
+1. **HTTP-нагрузка на приложение (`load_generator.py`)** — генерирует поток `GET`-запросов (~60 RPS) к `/login` и `/api/v1/users`:
+```bash
+kubectl port-forward svc/mentorflow-service 8080:8080 -n mentorflow
+python load_generator.py
+```
+
+2. **Транзакционная нагрузка на PostgreSQL (db_load_generator.ps1)** — каждые 10 секунд выполняет пакетные операции INSERT, UPDATE и DELETE в БД mentorflow_db внутри пода postgres-statefulset-0 для отображения метрик записи в дашборде PostgreSQL Exporter:
+```bash
+.\db_load_generator.ps1
+```
