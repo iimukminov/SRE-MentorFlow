@@ -71,6 +71,7 @@ API.
 * [Настройка правил алертинга и Alertmanager](./docs/Отчёт-алертинг.md)
 * [Визуализация в Grafana: дашборды RED / USE / Four Golden Signals и PostgreSQL Exporter](./docs/Отчёт-графана.md)
 * [Стратегии деплоя в Kubernetes: Rolling, Blue/Green, Canary, A/B и Shadow (Gateway API / Envoy Gateway)](./docs/Отчёт-стратегии-деплоя.md)
+* [Распределение HTTP-трафика 90/10 между версиями v1 и v2 через Kubernetes Gateway API](./docs/Отчёт-gateway-api.md)
 
 ---
 
