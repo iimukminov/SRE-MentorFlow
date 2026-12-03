@@ -1,5 +1,6 @@
 <configuration>
     <springProperty scope="context" name="serviceName" source="spring.application.name" defaultValue="sre-mentorflow"/>
+    <springProperty scope="context" name="appVersion" source="app.version" defaultValue="v1.0.0"/>
 
     <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
         <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
@@ -18,7 +19,7 @@
                     <pattern>
                         {
                         "service.name": "${serviceName}",
-                        "service.version": "1.0.0",
+                        "service.version": "${appVersion}",
                         "deployment.environment.name": "minikube",
                         "k8s.pod.name": "${HOSTNAME:-mentorflow-local}"
                         }

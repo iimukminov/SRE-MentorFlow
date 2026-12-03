@@ -1,0 +1,44 @@
+Target: http://localhost:8888/api/v1/version | Interval: 0.2s | Headers: {}
+-------------------------------------------------------------------------------------
+20:55:53 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:53 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:54 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:54 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:54 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:54 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:54 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:55 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:55 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:55 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:55 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:56 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:56 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:56 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:56 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:57 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:57 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:57 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:57 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:57 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:58 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:58 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:58 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:58 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:59 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:55:59 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:59 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:55:59 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:00 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:56:00 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:00 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:00 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:01 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:56:01 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:56:01 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:01 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:02 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:02 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-hq5v7 | Group: default
+20:56:02 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+20:56:02 | HTTP 200 | Version: v1.0.0 (Hdr: v1.0.0) | Pod: mentorflow-app-v1-5c697bb98f-r2wgw | Group: default
+-------------------------------------------------------------------------------------
+SUMMARY | Total: 40 | Errors: 0 | v1.0.0: 40 (100.0%)

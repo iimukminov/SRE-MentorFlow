@@ -4,7 +4,7 @@ metadata:
   name: mentorflow-app
   namespace: mentorflow
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mentorflow
@@ -37,7 +37,7 @@ spec:
                 name: mentorflow-secret
       containers:
         - name: app
-          image: mentorflow-app:v1
+          image: mentorflow-app:v1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -47,6 +47,10 @@ spec:
           env:
             - name: SPRING_FLYWAY_ENABLED
               value: "false"
+            - name: APP_VERSION
+              value: "v1.0.0"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms128m -Xmx256m"
           envFrom:
             - configMapRef:
                 name: mentorflow-config
@@ -110,7 +114,7 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: mentorflow-app
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 3
   metrics:
     - type: Resource

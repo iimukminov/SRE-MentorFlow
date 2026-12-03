@@ -34,6 +34,7 @@ spring:
       timeout: ${REDIS_TIMEOUT:1s}
 
 app:
+  version: ${APP_VERSION:v1.0.0}
   redis:
     cache:
       ttl-minutes: ${CACHE_TTL_MINUTES:1m}
@@ -42,6 +43,7 @@ app:
       connect-timeout: ${GITHUB_CONNECT_TIMEOUT:10s}
       read-timeout: ${GITHUB_READ_TIMEOUT:10s}
       sync-interval: ${GITHUB_SYNC_INTERVAL:10m}
+      sync-enabled: ${GITHUB_SYNC_ENABLED:true}
       token: ${GITHUB_TOKEN}
 
 server:
@@ -67,6 +69,7 @@ management:
   metrics:
     tags:
       application: sre-mentorflow
+      version: ${APP_VERSION:v1.0.0}
     distribution:
       percentiles-histogram:
         http.server.requests: true

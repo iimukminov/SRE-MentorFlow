@@ -39,7 +39,8 @@ public class SecurityConfig {
                                 "/register",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
-                                "/api/v1/chaos/**"
+                                "/api/v1/chaos/**",
+                                "/api/v1/version"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()

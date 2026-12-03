@@ -70,6 +70,7 @@ API.
 * [Проектирование SLI / SLO / SLA и синтетический пробинг](./docs/Отчёт-сли-сло-сла.md)
 * [Настройка правил алертинга и Alertmanager](./docs/Отчёт-алертинг.md)
 * [Визуализация в Grafana: дашборды RED / USE / Four Golden Signals и PostgreSQL Exporter](./docs/Отчёт-графана.md)
+* [Стратегии деплоя в Kubernetes: Rolling, Blue/Green, Canary, A/B и Shadow (Gateway API / Envoy Gateway)](./docs/Отчёт-стратегии-деплоя.md)
 
 ---
 

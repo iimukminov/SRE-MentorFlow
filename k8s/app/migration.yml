@@ -30,7 +30,7 @@ spec:
                 name: mentorflow-secret
       containers:
         - name: flyway-migration
-          image: mentorflow-app:v1
+          image: mentorflow-app:v1.0.0
           imagePullPolicy: IfNotPresent
           args: ["--migrate"]
           envFrom:

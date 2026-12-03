@@ -1,0 +1,24 @@
+Target: http://localhost:8888/api/v1/version | Interval: 0.15s | Headers: {'x-user-group': 'beta'}
+-------------------------------------------------------------------------------------
+20:53:23 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:23 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:23 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:24 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-g49gf | Group: beta
+20:53:24 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:24 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-g49gf | Group: beta
+20:53:24 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:24 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:24 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-g49gf | Group: beta
+20:53:25 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:25 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-g49gf | Group: beta
+20:53:25 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:25 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:25 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:26 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:26 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:26 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-g49gf | Group: beta
+20:53:26 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-g49gf | Group: beta
+20:53:26 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+20:53:26 | HTTP 200 | Version: v2.0.0 (Hdr: v2.0.0) | Pod: mentorflow-app-v2-864949f8-czpgq | Group: beta
+-------------------------------------------------------------------------------------
+SUMMARY | Total: 20 | Errors: 0 | v2.0.0: 20 (100.0%)
