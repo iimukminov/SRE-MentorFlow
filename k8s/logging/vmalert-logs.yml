@@ -19,8 +19,8 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - "-datasource.url=http://victoria-logs-service.logging.svc.cluster.local:9428"
-            - "-notifier.blackhole=true"
-            - "-rule=/etc/alerts/alerts-logs.yml"
+            - "-notifier.url=http://alertmanager-service.monitoring.svc.cluster.local:9093"
+            - "-rule=/etc/alerts/alerts.yml"
             - "-httpListenAddr=:8880"
           ports:
             - containerPort: 8880

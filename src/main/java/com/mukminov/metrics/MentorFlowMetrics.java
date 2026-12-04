@@ -5,16 +5,22 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
+@Slf4j
 @Component
 public class MentorFlowMetrics {
 
+    private final RoadmapRepository roadmapRepository;
+    private final AtomicLong activeRoadmapsCount = new AtomicLong(0);
     private final Counter usersRegisteredCounter;
     private final Counter authSuccessCounter;
     private final Counter authFailureCounter;
@@ -24,6 +30,8 @@ public class MentorFlowMetrics {
     private final Timer githubSyncTimer;
 
     public MentorFlowMetrics(MeterRegistry registry, RoadmapRepository roadmapRepository) {
+        this.roadmapRepository = roadmapRepository;
+
         // 1. Количество зарегистрированных пользователей
         this.usersRegisteredCounter = Counter.builder("mentorflow_users_registered_total")
                 .description("Total number of registered users in MentorFlow")
@@ -55,8 +63,8 @@ public class MentorFlowMetrics {
                 .description("Total number of accepted mentor-mentee connection requests")
                 .register(registry);
 
-        // 6. Текущее количество активных роадмапов в базе данных
-        Gauge.builder("mentorflow_active_roadmaps_count", roadmapRepository, RoadmapRepository::count)
+        // 6. Текущее количество активных роадмапов (кэшируемый Gauge, не блокирует Prometheus scrape при деградации БД)
+        Gauge.builder("mentorflow_active_roadmaps_count", activeRoadmapsCount, AtomicLong::get)
                 .description("Current number of active roadmaps in database")
                 .register(registry);
 
@@ -64,6 +72,15 @@ public class MentorFlowMetrics {
         this.githubSyncTimer = Timer.builder("mentorflow_github_sync_duration_seconds")
                 .description("Duration of GitHub commits synchronization")
                 .register(registry);
+    }
+
+    @Scheduled(fixedDelayString = "${app.metrics.roadmaps-refresh-interval:60000}")
+    public void refreshActiveRoadmapsCount() {
+        try {
+            activeRoadmapsCount.set(roadmapRepository.count());
+        } catch (Exception e) {
+            log.warn("Failed to refresh active roadmaps count gauge: {}", e.getMessage());
+        }
     }
 
     // Автоматический перехват успешных логинов через Spring Security

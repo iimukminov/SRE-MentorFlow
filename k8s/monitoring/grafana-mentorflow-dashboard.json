@@ -347,7 +347,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(sum(rate(http_server_requests_seconds_count{application=\"sre-mentorflow\", status!~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{application=\"sre-mentorflow\"}[5m])) * 100) or vector(100)",
+                        "expr": "sum(rate(http_server_requests_seconds_count{application=\"sre-mentorflow\", uri!~\"/actuator.*\", status!~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{application=\"sre-mentorflow\", uri!~\"/actuator.*\"}[5m])) * 100",
                         "legendFormat": "__auto",
                         "range": true
                       }
@@ -432,7 +432,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(sum(rate(http_server_requests_seconds_bucket{application=\"sre-mentorflow\", le=\"0.25\"}[5m])) / sum(rate(http_server_requests_seconds_count{application=\"sre-mentorflow\"}[5m])) * 100) or vector(100)",
+                        "expr": "sum(rate(http_server_requests_seconds_bucket{application=\"sre-mentorflow\", uri!~\"/actuator.*\", le=\"0.25\"}[5m])) / sum(rate(http_server_requests_seconds_count{application=\"sre-mentorflow\", uri!~\"/actuator.*\"}[5m])) * 100",
                         "legendFormat": "__auto",
                         "range": true
                       }

@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Component
 public class ChaosState {
 
+    private static final int MAX_LATENCY_MS = 10_000;
+
     private final AtomicInteger errorRatePercent = new AtomicInteger(0);
     private final AtomicInteger latencyMs = new AtomicInteger(0);
     private final AtomicBoolean degradeBusinessMetrics = new AtomicBoolean(false);
@@ -27,7 +29,7 @@ public class ChaosState {
     }
 
     public void setLatencyMs(int ms) {
-        this.latencyMs.set(Math.max(0, ms));
+        this.latencyMs.set(Math.max(0, Math.min(MAX_LATENCY_MS, ms)));
     }
 
     public boolean isDegradeBusinessMetrics() {

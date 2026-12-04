@@ -45,7 +45,6 @@ public class GlobalExceptionHandler {
         }
 
         ModelAndView modelAndView = new ModelAndView("error/500");
-        modelAndView.addObject("errorMessage", ex.getMessage());
         modelAndView.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
         return modelAndView;
     }

@@ -8,8 +8,8 @@ API.
 
 * Полностью stateless-приложение с вынесенной конфигурацией, health-пробами и Graceful Shutdown.
 * Отказоустойчивое кэширование с прозрачным фоллбэком (Graceful Degradation) при падении Redis.
-* Полный цикл Observability в Kubernetes: **Grafana**, **VictoriaMetrics**, **VictoriaLogs**, **Vector**, **vmalert**, *
-  *Alertmanager** и внешний **SLI/SLO-пробер**.
+* Полный цикл Observability в Kubernetes: **Grafana**, **VictoriaMetrics**, **VictoriaLogs**, **Vector**, **vmalert**,
+  **Alertmanager** и внешний **SLI/SLO-пробер**.
 * Встроенный модуль **Chaos Engineering** для контролируемой инъекции сбоев и валидации SLO под нагрузкой.
 
 ---
@@ -121,8 +121,8 @@ docker-compose up -d --build
 **Доступные эндпоинты:**
 
 * Веб-интерфейс: [http://localhost:8080](http://localhost:8080)
-* Healthcheck (Actuator): [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
-* Prometheus Metrics: [http://localhost:8080/actuator/prometheus](http://localhost:8080/actuator/prometheus)
+* Healthcheck (Actuator): [http://localhost:8081/actuator/health](http://localhost:8081/actuator/health)
+* Prometheus Metrics: [http://localhost:8081/actuator/prometheus](http://localhost:8081/actuator/prometheus)
 * PostgreSQL: `localhost:5433` | Redis: `localhost:6379`
 
 Остановка: `docker-compose down`.

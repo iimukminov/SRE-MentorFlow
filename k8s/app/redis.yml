@@ -31,7 +31,7 @@ spec:
         - name: redis
           image: redis:7-alpine
           imagePullPolicy: IfNotPresent
-          args: ["--appendonly", "yes"]
+          args: ["--appendonly", "yes", "--maxmemory", "192mb", "--maxmemory-policy", "volatile-lru"]
           ports:
             - containerPort: 6379
           resources:

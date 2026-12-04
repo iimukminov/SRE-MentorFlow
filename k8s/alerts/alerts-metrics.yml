@@ -7,9 +7,9 @@ groups:
       - alert: MentorFlowHighHttp5xxErrorRate
         expr: |
           (
-            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow", status=~"5.."}[2m]))
+            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow", uri!~"/actuator.*", status=~"5.."}[2m]))
             /
-            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow"}[2m]))
+            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow", uri!~"/actuator.*"}[2m]))
           ) * 100 > 1
         for: 1m
         labels:
@@ -25,9 +25,9 @@ groups:
       - alert: MentorFlowHighLatencySloBreach
         expr: |
           (
-            sum(rate(http_server_requests_seconds_bucket{application="sre-mentorflow", le="0.25"}[2m]))
+            sum(rate(http_server_requests_seconds_bucket{application="sre-mentorflow", uri!~"/actuator.*", le="0.25"}[2m]))
             /
-            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow"}[2m]))
+            sum(rate(http_server_requests_seconds_count{application="sre-mentorflow", uri!~"/actuator.*"}[2m]))
           ) * 100 < 95
         for: 1m
         labels:
@@ -57,17 +57,43 @@ groups:
           summary: "Медленная синхронизация с GitHub API в sre-mentorflow"
           description: "Средняя длительность синхронизации с GitHub за 5 минут составила {{ $value | printf \"%.3f\" }} с (норма <= 0.5 с)."
 
+      # 4. Недоступность пода приложения (скрейп метрик упал)
+      - alert: MentorFlowInstanceDown
+        expr: up{namespace="mentorflow", app="mentorflow"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: sre-mentorflow
+          env: minikube
+          category: availability
+        annotations:
+          summary: "Под sre-mentorflow недоступен ({{ $labels.pod }})"
+          description: "Инстанс {{ $labels.pod }} не отвечает на scrape /actuator/prometheus более 1 минуты."
+
+      # 5. Падение синтетического blackbox-пробера
+      - alert: MentorFlowProberDown
+        expr: mentorflow_prober_last_status == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: sre-mentorflow
+          env: minikube
+          category: service_sli
+        annotations:
+          summary: "Синтетический пробер зафиксировал недоступность sre-mentorflow"
+          description: "Проверка {{ $labels.check }} падает более 1 минуты."
+
   # Алерты на метрики рантайма и фреймворка (Spring Boot Actuator)
   - name: mentorflow_actuator_runtime_alerts
     interval: 15s
     rules:
-      # 1. Высокое потребление Heap-памяти JVM (> 80%)
+      # 1. Высокое потребление Heap-памяти JVM (> 80%) по каждому поду
       - alert: MentorFlowJvmHeapMemoryHigh
         expr: |
           (
-            sum(jvm_memory_used_bytes{application="sre-mentorflow", area="heap"})
+            sum by (pod) (jvm_memory_used_bytes{application="sre-mentorflow", area="heap"})
             /
-            sum(jvm_memory_max_bytes{application="sre-mentorflow", area="heap"})
+            sum by (pod) (jvm_memory_max_bytes{application="sre-mentorflow", area="heap"} > 0)
           ) * 100 > 80
         for: 2m
         labels:
@@ -76,21 +102,21 @@ groups:
           env: minikube
           category: spring_actuator_jvm
         annotations:
-          summary: "Высокая утилизация Heap-памяти JVM в sre-mentorflow"
-          description: "Заполнение JVM Heap достигло {{ $value | printf \"%.2f\" }}% от максимального размера (порог: 80%). Риск частых пауз GC и OOM."
+          summary: "Высокая утилизация Heap-памяти JVM в sre-mentorflow ({{ $labels.pod }})"
+          description: "Заполнение JVM Heap на поде {{ $labels.pod }} достигло {{ $value | printf \"%.2f\" }}% (порог: 80%). Риск частых пауз GC и OOM."
 
-      # 2. Насыщение пула соединений к БД HikariCP (очередь ожидания или заполнение > 85%)
+      # 2. Насыщение пула соединений к БД HikariCP (очередь ожидания или заполнение > 85%) по каждому поду
       - alert: MentorFlowHikariPoolSaturation
         expr: |
           (
-            sum(hikaricp_connections_pending{application="sre-mentorflow"}) > 0
+            sum by (pod) (hikaricp_connections_pending{application="sre-mentorflow"}) > 0
           )
           or
           (
             (
-              sum(hikaricp_connections_active{application="sre-mentorflow"})
+              sum by (pod) (hikaricp_connections_active{application="sre-mentorflow"})
               /
-              sum(hikaricp_connections_max{application="sre-mentorflow"})
+              sum by (pod) (hikaricp_connections_max{application="sre-mentorflow"})
             ) * 100 > 85
           )
         for: 1m
@@ -100,5 +126,5 @@ groups:
           env: minikube
           category: spring_actuator_db_pool
         annotations:
-          summary: "Исчерпание пула соединений HikariCP (PostgreSQL) в sre-mentorflow"
-          description: "Пул соединений HikariCP перегружен или появились потоки в очереди ожидания (значение: {{ $value | printf \"%.2f\" }})."
+          summary: "Исчерпание пула соединений HikariCP (PostgreSQL) в sre-mentorflow ({{ $labels.pod }})"
+          description: "Пул соединений HikariCP на поде {{ $labels.pod }} перегружен или появились потоки в очереди ожидания (значение: {{ $value | printf \"%.2f\" }})."

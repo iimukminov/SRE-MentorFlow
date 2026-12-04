@@ -17,7 +17,7 @@ spec:
         prometheus.io/port: "8081"
         prometheus.io/path: "/actuator/prometheus"
     spec:
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 45
       initContainers:
         - name: wait-for-migrations
           image: postgres:16-alpine
@@ -50,7 +50,7 @@ spec:
             - name: APP_VERSION
               value: "v1.0.0"
             - name: JAVA_TOOL_OPTIONS
-              value: "-Xms128m -Xmx256m"
+              value: "-XX:MaxRAMPercentage=65.0 -XX:+ExitOnOutOfMemoryError"
           envFrom:
             - configMapRef:
                 name: mentorflow-config

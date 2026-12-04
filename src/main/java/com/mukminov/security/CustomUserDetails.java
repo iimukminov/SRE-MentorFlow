@@ -10,6 +10,8 @@ import java.util.Collection;
 
 public class CustomUserDetails implements UserDetails, Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private final Long id;
     private final String username;
     private final String password;

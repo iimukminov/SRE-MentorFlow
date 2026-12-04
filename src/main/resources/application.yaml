@@ -10,10 +10,16 @@ spring:
     cache: ${FREEMARKER_CACHE:false}
     charset: UTF-8
 
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
+
   datasource:
     url: ${POSTGRES_URL}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:5000}
 
   flyway:
     enabled: ${SPRING_FLYWAY_ENABLED:true}
@@ -32,6 +38,7 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       timeout: ${REDIS_TIMEOUT:1s}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:1s}
 
 app:
   version: ${APP_VERSION:v1.0.0}
