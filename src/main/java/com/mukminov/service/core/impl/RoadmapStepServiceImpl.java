@@ -77,7 +77,7 @@ public class RoadmapStepServiceImpl implements RoadmapStepService {
         try {
             RoadmapStep.StepStatus newStatus = RoadmapStep.StepStatus.valueOf(statusDto.getStatus());
 
-            if (newStatus == RoadmapStep.StepStatus.IN_PROGRESS && step.getStatus() == RoadmapStep.StepStatus.IN_PROGRESS) {
+            if (newStatus == RoadmapStep.StepStatus.IN_PROGRESS && step.getStatus() != RoadmapStep.StepStatus.IN_PROGRESS) {
                 step.setStartedAt(LocalDateTime.now());
             }
             step.setStatus(newStatus);

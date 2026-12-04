@@ -41,7 +41,11 @@ public class GitHubSyncServiceImpl implements GitHubSyncService {
             }
             log.info("Processing {} active steps for GitHub sync.", activeSteps.size());
             for (RoadmapStep step : activeSteps) {
-                processStep(step);
+                try {
+                    processStep(step);
+                } catch (Exception e) {
+                    log.error("Failed to sync GitHub commits for step ID: {}", step.getId(), e);
+                }
             }
         } finally {
             metrics.recordGitHubSyncDuration(System.currentTimeMillis() - startTime);
@@ -50,7 +54,7 @@ public class GitHubSyncServiceImpl implements GitHubSyncService {
 
     @Override
     public RoadmapStepDto syncSingleStep(Long stepId) {
-        RoadmapStep step = stepRepository.findById(stepId)
+        RoadmapStep step = stepRepository.findByIdWithDetails(stepId)
                 .orElseThrow(() -> new RuntimeException("Шаг не найден"));
 
         if (step.getStatus() == RoadmapStep.StepStatus.IN_PROGRESS) {
@@ -60,52 +64,65 @@ public class GitHubSyncServiceImpl implements GitHubSyncService {
     }
 
     private void processStep(RoadmapStep step) {
+        if (step.getRoadmap() == null || step.getRoadmap().getMentee() == null) {
+            return;
+        }
+
         String repoUrl = step.getContentLink();
         String githubUsername = step.getRoadmap().getMentee().getGithubUsername();
 
-        if (githubUsername == null || githubUsername.isEmpty() || step.getStartedAt() == null) {
+        if (githubUsername == null || githubUsername.isBlank() || step.getStartedAt() == null) {
             return;
         }
 
         String[] ownerAndRepo = GitHubUrlParser.extractOwnerAndRepo(repoUrl);
-        if (ownerAndRepo == null) return;
+        if (ownerAndRepo == null) {
+            return;
+        }
 
         String owner = ownerAndRepo[0];
         String repo = ownerAndRepo[1];
         String sinceIso = step.getStartedAt().atOffset(ZoneOffset.UTC)
                 .format(DateTimeFormatter.ISO_INSTANT);
 
-        int actualCommits = gitHubClient.getCommitsCount(owner, repo, githubUsername, sinceIso);
+        Integer actualCommits = gitHubClient.getCommitsCount(owner, repo, githubUsername, sinceIso);
+        if (actualCommits == null) {
+            log.warn("Skipping update for step ID {} because GitHub API did not return a valid commits count.", step.getId());
+            return;
+        }
 
-        log.info("Step ID: {} | Required: {} | Found: {}", step.getId(), step.getRequiredCommits(), actualCommits);
+        Integer requiredCommits = step.getRequiredCommits();
+        log.info("Step ID: {} | Required: {} | Found: {}", step.getId(), requiredCommits, actualCommits);
 
         step.setActualCommits(actualCommits);
 
-        if (actualCommits >= step.getRequiredCommits()) {
-            log.info("Step ID: {} completed required commits. Moving to REVIEW.", step.getId());
-            step.setStatus(RoadmapStep.StepStatus.REVIEW);
-        } else {
-            int maxAfkDays = step.getRoadmap().getMaxAfkDays() != null ? step.getRoadmap().getMaxAfkDays() : 5;
-            String meetLink = step.getRoadmap().getMeetLink() != null ? step.getRoadmap().getMeetLink() : "https://meet.google.com/new";
+        if (requiredCommits != null && requiredCommits > 0) {
+            if (actualCommits >= requiredCommits) {
+                log.info("Step ID: {} completed required commits. Moving to REVIEW.", step.getId());
+                step.setStatus(RoadmapStep.StepStatus.REVIEW);
+            } else {
+                int maxAfkDays = step.getRoadmap().getMaxAfkDays() != null ? step.getRoadmap().getMaxAfkDays() : 5;
+                String meetLink = step.getRoadmap().getMeetLink() != null ? step.getRoadmap().getMeetLink() : "https://meet.google.com/new";
 
-            if (step.getStartedAt().plusDays(maxAfkDays).isBefore(LocalDateTime.now())) {
-                Long menteeId = step.getRoadmap().getMentee().getId();
+                if (step.getStartedAt().plusDays(maxAfkDays).isBefore(LocalDateTime.now())) {
+                    Long menteeId = step.getRoadmap().getMentee().getId();
 
-                boolean hasActiveConsultation = consultationRepository.existsByMenteeIdAndStatus(
-                        menteeId, Consultation.ConsultationStatus.SCHEDULED);
+                    boolean hasActiveConsultation = consultationRepository.existsByMenteeIdAndStatus(
+                            menteeId, Consultation.ConsultationStatus.SCHEDULED);
 
-                if (!hasActiveConsultation) {
-                    log.warn("Mentee {} is slacking ({} days). Auto-scheduling intervention!", githubUsername, maxAfkDays);
+                    if (!hasActiveConsultation) {
+                        log.warn("Mentee {} is slacking ({} days). Auto-scheduling intervention!", githubUsername, maxAfkDays);
 
-                    Consultation intervention = Consultation.builder()
-                            .mentor(step.getRoadmap().getMentor())
-                            .mentee(step.getRoadmap().getMentee())
-                            .scheduledTime(LocalDateTime.now().plusDays(1))
-                            .meetLink(meetLink)
-                            .status(Consultation.ConsultationStatus.SCHEDULED)
-                            .build();
+                        Consultation intervention = Consultation.builder()
+                                .mentor(step.getRoadmap().getMentor())
+                                .mentee(step.getRoadmap().getMentee())
+                                .scheduledTime(LocalDateTime.now().plusDays(1))
+                                .meetLink(meetLink)
+                                .status(Consultation.ConsultationStatus.SCHEDULED)
+                                .build();
 
-                    consultationRepository.save(intervention);
+                        consultationRepository.save(intervention);
+                    }
                 }
             }
         }

@@ -14,7 +14,10 @@ public interface RoadmapStepRepository extends JpaRepository<RoadmapStep, Long> 
     List<RoadmapStep> findAllByRoadmapIdOrderByStepOrderAsc(Long roadmapId);
     List<RoadmapStep> findAllByStatus(RoadmapStep.StepStatus status);
 
-    @Query("SELECT s FROM RoadmapStep s JOIN FETCH s.roadmap r JOIN FETCH r.mentee m WHERE s.status = :status")
+    @Query("SELECT s FROM RoadmapStep s JOIN FETCH s.roadmap r JOIN FETCH r.mentee m JOIN FETCH r.mentor WHERE s.status = :status")
     List<RoadmapStep> findAllByStatusWithMentee(@Param("status") RoadmapStep.StepStatus status);
+
+    @Query("SELECT s FROM RoadmapStep s JOIN FETCH s.roadmap r JOIN FETCH r.mentee m JOIN FETCH r.mentor WHERE s.id = :id")
+    Optional<RoadmapStep> findByIdWithDetails(@Param("id") Long id);
     Optional<RoadmapStep> findByRoadmapIdAndStepOrder(Long roadmapId, Integer stepOrder);
 }

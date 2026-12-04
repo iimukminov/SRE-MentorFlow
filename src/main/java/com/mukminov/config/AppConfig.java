@@ -15,6 +15,8 @@ public class AppConfig {
         return new OkHttpClient.Builder()
                 .connectTimeout(properties.getConnectTimeout())
                 .readTimeout(properties.getReadTimeout())
+                .writeTimeout(properties.getReadTimeout())
+                .callTimeout(properties.getConnectTimeout().plus(properties.getReadTimeout()))
                 .build();
     }
 }

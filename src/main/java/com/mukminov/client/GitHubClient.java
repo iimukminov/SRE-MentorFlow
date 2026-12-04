@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mukminov.properties.GitHubClientProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -18,28 +19,45 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class GitHubClient {
 
+    private static final int DEFAULT_PER_PAGE = 100;
+
     private final OkHttpClient okHttpClient;
     private final ObjectMapper objectMapper;
     private final GitHubClientProperties properties;
 
-    @Cacheable(value = "githubCommits", key = "#owner + ':' + #repo + ':' + #githubUsername")
-    public int getCommitsCount(String owner, String repo, String githubUsername, String sinceIso) {
-        String url = String.format("https://api.github.com/repos/%s/%s/commits?since=%s&author=%s",
-                owner, repo, sinceIso, githubUsername);
+    @Cacheable(
+            value = "githubCommits",
+            key = "#owner + ':' + #repo + ':' + #githubUsername + ':' + #sinceIso",
+            unless = "#result == null"
+    )
+    public Integer getCommitsCount(String owner, String repo, String githubUsername, String sinceIso) {
+        HttpUrl url = new HttpUrl.Builder()
+                .scheme("https")
+                .host("api.github.com")
+                .addPathSegment("repos")
+                .addPathSegment(owner)
+                .addPathSegment(repo)
+                .addPathSegment("commits")
+                .addQueryParameter("since", sinceIso)
+                .addQueryParameter("author", githubUsername)
+                .addQueryParameter("per_page", String.valueOf(DEFAULT_PER_PAGE))
+                .build();
 
         log.debug("Sending request to GitHub API: {}", url);
 
-        Request request = new Request.Builder()
+        Request.Builder requestBuilder = new Request.Builder()
                 .url(url)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "MentorFlow-App")
-                .header("Authorization", "Bearer " + properties.getToken())
-                .build();
+                .header("User-Agent", "MentorFlow-App");
 
-        try (Response response = okHttpClient.newCall(request).execute()) {
+        if (properties.getToken() != null && !properties.getToken().isBlank()) {
+            requestBuilder.header("Authorization", "Bearer " + properties.getToken());
+        }
+
+        try (Response response = okHttpClient.newCall(requestBuilder.build()).execute()) {
             if (!response.isSuccessful()) {
                 log.warn("GitHub API returned status {} for repository {}/{}", response.code(), owner, repo);
-                return 0;
+                return null;
             }
 
             String responseBody = response.body() != null ? response.body().string() : "[]";
@@ -50,10 +68,12 @@ public class GitHubClient {
                 log.debug("Found {} commits for user {} since {}", count, githubUsername, sinceIso);
                 return count;
             }
+
+            log.warn("Unexpected non-array response from GitHub API for repository {}/{}", owner, repo);
+            return null;
         } catch (IOException e) {
             log.error("Network error while calling GitHub API for {}/{}", owner, repo, e);
+            return null;
         }
-
-        return 0;
     }
 }
